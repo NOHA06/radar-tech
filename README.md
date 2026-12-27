@@ -74,7 +74,7 @@ _date à vérifier_
 _date à vérifier_
 
 
-### [AI Conferences in 2027: Dates, Cities and Ticket Prices - explainx.ai](https://news.google.com/rss/articles/CBMihwFBVV95cUxQWFpZWkJzTHlPMTM1ejJ5d1dVSXA4SE1GaVRBUGlmbk42QXFoRG8zU3JOa1dUcTNUd3ZnbUhCTVhWYXRaZHBqZlhmbUhZNkRJSkU3Si02OVU5dlVTdDNuTlNENGhLeGI5ZkhSOWt6bGpmS3RUN0kxdkNPU2kycFBTMnBNYm9XZG8?oc=5)
+### [AI Conferences 2027: Confirmed Dates, Cities, Prices - explainx.ai](https://news.google.com/rss/articles/CBMihwFBVV95cUxQWFpZWkJzTHlPMTM1ejJ5d1dVSXA4SE1GaVRBUGlmbk42QXFoRG8zU3JOa1dUcTNUd3ZnbUhCTVhWYXRaZHBqZlhmbUhZNkRJSkU3Si02OVU5dlVTdDNuTlNENGhLeGI5ZkhSOWt6bGpmS3RUN0kxdkNPU2kycFBTMnBNYm9XZG8?oc=5)
 _date à vérifier_
 
 
