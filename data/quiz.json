@@ -142,6 +142,19 @@
         "NoSQL"
       ],
       "answer": 1
+    },
+    {
+      "date": "2026-12-27",
+      "topic": "MongoDB",
+      "question": "Quelle notion correspond à cette définition ?",
+      "definition": "████ est un système de gestion de base de données orienté documents, répartissable sur un nombre quelconque d'ordinateurs et ne nécessitant pas de schéma prédéfini des données.  Il est écrit en C++.",
+      "options": [
+        "Théorème CAP",
+        "Big data",
+        "MongoDB",
+        "Base de données vectorielle"
+      ],
+      "answer": 2
     }
   ]
 }
