@@ -48,21 +48,7 @@ Everyday things, cut in half. A new chart every day. Discussion   Link…
 
 ## 📍 Conférences à Abidjan
 
-### [Côte d’Ivoire : Hafou Touré nommée directrice générale de La Poste - Abidjan.net News](https://news.google.com/rss/articles/CBMipwFBVV95cUxObHRCMHN6dFJKaU5SVWg0WW8yMzd3OG5NUXlBajQ0MWdOWEV5Q2tXalVkUXRHQXVlTnNBYjVfLVVNXzZzLW9hNTh1MndPMXlhVlRnQUtnYTZYNWVBM0tJdDJUa0diTlBLblZJSVhRVXVlSW9Ib1BTMmswbkZKOUdJZDVNZWhoemd5bTdvUWdpcldWOXB2eFh4cXo2OFdKQ2xBdml0MDA5Zw?oc=5)
-_date à vérifier_
-
-
-### [Ordre du mérite de la Communication : Amadou Coulibaly honore 72 acteurs de l’écosystème des médias et de la communication - Abidjan.net News](https://news.google.com/rss/articles/CBMi7wFBVV95cUxQQksweHlqM0s1V1JFb0VsZW1DRjROMERNUXpPUjd6V0JZWE4yVlREM0haRUd6aFhYWnpOZnVWcmtvVnAySWo2ZXgxZ2lyckRMSW14dWR2eUdaQ284WHcxWm9pYW1ZZjBLWmp2NnlLcG0yU0JnTEs5YXhsbWNOTUVmYzNpblhxNC1sd2pjVXpYR3RSeW9rNWFCdV9IQ0RTVXBPR296NGFWaDA5N0w4VjVLcWY1Ti1xMkJVV1hOdkRtM3BMeGxtZTZ3d0hrQlU5OUFMRWNsOGt1THVZSHBZUkdYNUgzaks2S2h6cGM2b0dTVQ?oc=5)
-_date à vérifier_
-
-
-### [Elections - AIP   Leader de l'information de proximité - AIP - Agence Ivoirienne de Presse](https://news.google.com/rss/articles/CBMidkFVX3lxTFB2eDlqcklYLVp3aklrcVdTc19lNHlMYWJyRjRzZ2w0bmNDcGhZYXFhSmRpOWZMazk0TUl5TWxLZU5SeGZkcTJVc2VtcXIzaUpkTWZmWENxZmZTQks4d0tqT1R0enhHY2hHMFpwMnJlMmJmNUp4UlE?oc=5)
-_date à vérifier_
-
-
-### [Afritech Business Summit 2027 - techafrika](https://news.google.com/rss/articles/CBMihAFBVV95cUxOZWxKdnZNQkZRQS15VnJFSThBMUVXSEtPNUFTWFRUZlpYd25pNWxsckJUMkJaZzhWVFFiT0lmVjRYOWNBaHVLekFYUGhlWG9pQzVyN1lldy12R0RIZ2I0ZEp2NDU5MFhrQ0lkUVlvaXlUTE8wZzZvejNvVS02ak5VTXVUb24?oc=5)
-_date à vérifier_
-
+_Rien de nouveau aujourd’hui._
 
 ## 🌍 Conférences dans le monde
 
@@ -74,7 +60,7 @@ _date à vérifier_
 _date à vérifier_
 
 
-### [AI Conferences 2027: Confirmed Dates, Cities, Prices - explainx.ai](https://news.google.com/rss/articles/CBMihwFBVV95cUxQWFpZWkJzTHlPMTM1ejJ5d1dVSXA4SE1GaVRBUGlmbk42QXFoRG8zU3JOa1dUcTNUd3ZnbUhCTVhWYXRaZHBqZlhmbUhZNkRJSkU3Si02OVU5dlVTdDNuTlNENGhLeGI5ZkhSOWt6bGpmS3RUN0kxdkNPU2kycFBTMnBNYm9XZG8?oc=5)
+### [AI Conferences in 2027: Dates, Cities and Ticket Prices - explainx.ai](https://news.google.com/rss/articles/CBMihwFBVV95cUxQWFpZWkJzTHlPMTM1ejJ5d1dVSXA4SE1GaVRBUGlmbk42QXFoRG8zU3JOa1dUcTNUd3ZnbUhCTVhWYXRaZHBqZlhmbUhZNkRJSkU3Si02OVU5dlVTdDNuTlNENGhLeGI5ZkhSOWt6bGpmS3RUN0kxdkNPU2kycFBTMnBNYm9XZG8?oc=5)
 _date à vérifier_
 
 
