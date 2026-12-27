@@ -330,6 +330,16 @@
       "icon": "🗄️",
       "date": "2026-12-26",
       "publishedAt": "2026-12-26T13:19:50.386Z"
+    },
+    {
+      "topic": "MongoDB",
+      "title": "MongoDB",
+      "extract": "MongoDB est un système de gestion de base de données orienté documents, répartissable sur un nombre quelconque d'ordinateurs et ne nécessitant pas de schéma prédéfini des données. Il est écrit en C++. Le serveur et les outils sont distribués sous licence SSPL, les pilotes sous licence Apache et la documentation sous licence Creative Commons. Il fait partie de la mouvance NoSQL.",
+      "url": "https://fr.wikipedia.org/wiki/MongoDB",
+      "category": "Data & Bases de données",
+      "icon": "🗄️",
+      "date": "2026-12-27",
+      "publishedAt": "2026-12-27T13:29:28.331Z"
     }
   ],
   "skipped": {
