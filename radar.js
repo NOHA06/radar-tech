@@ -167,10 +167,42 @@ async function generer(test) {
 const html = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 async function notifier() {
-    const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chat, GITHUB_REPOSITORY: depot } = process.env;
-    if (!token || !chat) return console.log('Secrets Telegram absents : pas de notification.');
-    if (!fs.existsSync('out.json')) return console.log('Rien à envoyer.');
-    const sections = JSON.parse(fs.readFileSync('out.json', 'utf8')).filter(s => s.articles.length);
+    const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, GITHUB_REPOSITORY: depot } = process.env;
+    const token = (TELEGRAM_BOT_TOKEN || '').trim();
+    let chat = (TELEGRAM_CHAT_ID || '').trim();
+    if (!token) throw new Error('Secret TELEGRAM_BOT_TOKEN absent.');
+
+    // Si le numéro est faux ou absent, on le retrouve dans les messages reçus par le bot
+    const api = async (methode, corps) => (await fetch(`https://api.telegram.org/bot${token}/${methode}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corps),
+        signal: AbortSignal.timeout(15000)
+    })).json();
+    if (!chat || !(await api('getChat', { chat_id: chat })).ok) {
+        const recus = await api('getUpdates', {});
+        if (!recus.ok) throw new Error(`Token refusé par Telegram : ${recus.description}`);
+        chat = recus.result.filter(u => u.message?.chat.type === 'private').pop()?.message.chat.id;
+        if (!chat) throw new Error('Envoie « salut » à ton bot dans Telegram, puis relance.');
+        console.log('Numéro retrouvé grâce à ton message au bot.');
+    }
+
+    // Page déjà publiée : on la relit pour l'envoyer quand même
+    let donnees = [];
+    if (fs.existsSync('out.json')) {
+        donnees = JSON.parse(fs.readFileSync('out.json', 'utf8'));
+    } else if (fs.existsSync(archive)) {
+        donnees = fs.readFileSync(archive, 'utf8').split(/^## /m).slice(1).map(bloc => ({
+            titre: bloc.split('\n')[0],
+            articles: bloc.split(/^### /m).slice(1).map(a => ({
+                titre: a.match(/^\[(.*)\]\(/)?.[1] || '',
+                lien: a.match(/\]\((\S+)\)/)?.[1] || '',
+                image: a.match(/<img src="([^"]+)"/)?.[1] || ''
+            }))
+        }));
+    }
+    const sections = donnees.filter(s => s.articles.length);
+    if (!sections.length) return console.log('Rien à envoyer.');
 
     const envoyer = async (methode, corps) => {
         const r = await fetch(`https://api.telegram.org/bot${token}/${methode}`, {
@@ -180,6 +212,7 @@ async function notifier() {
             signal: AbortSignal.timeout(15000)
         });
         if (!r.ok) console.log(`Telegram ${r.status} : ${await r.text()}`);
+        else console.log(`Envoyé (${methode})`);
         return r.ok;
     };
     const lien = a => `<a href="${html(a.lien)}">${html(a.titre.slice(0, 150))}</a>`;
