@@ -1,0 +1,38 @@
+name: Radar Event
+
+on:
+  schedule:
+    - cron: '7 8 * * *'   # 08h07 à Abidjan
+  workflow_dispatch:
+
+concurrency:
+  group: radar-event
+
+permissions:
+  contents: write
+
+jobs:
+  event:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Radar Event
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EVENT_CHANNEL_ID: ${{ secrets.EVENT_CHANNEL_ID }}
+        run: node event.js
+      - name: Mémoire
+        run: |
+          git config user.name "NOHA06"
+          git config user.email "${{ github.repository_owner_id }}+NOHA06@users.noreply.github.com"
+          git add data/events-vus.json
+          if ! git diff --cached --quiet; then
+            git commit -m "📍 Radar Event du $(date -u +%d/%m/%Y)"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
