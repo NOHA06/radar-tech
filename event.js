@@ -1,0 +1,126 @@
+// Radar Event : événements tech à Abidjan et en Côte d'Ivoire (Node 24, aucune dépendance)
+const fs = require('fs');
+
+// Sites officiels surveillés : tu peux en ajouter
+const SITES = [
+    'https://siade.ci/',
+    'https://abidjanaisesintech.ci/evenements',
+    'https://www.ivoiretechforum.com/index.html',
+    'https://kacelconsultingci.com/forum-intech.php'
+];
+const RECHERCHE = 'https://news.google.com/rss/search?hl=fr&gl=CI&ceid=CI:fr&q=' + encodeURIComponent(
+    '(hackathon OR conférence OR forum OR salon OR atelier) (tech OR numérique OR IA OR cybersécurité) (Abidjan OR "Côte d\'Ivoire") when:7d');
+const EVT = /hackathon|conf[ée]rence|forum|salon|atelier|sommet|meetup|bootcamp|brainstorming|tech days/i;
+const TECH = /tech|num[ée]rique|digital|\bIA\b|intelligence artificielle|cyber|informatique|donn[ée]es|start-?up|innovation|hackathon|fintech/i;
+const CI = /abidjan|c[ôo]te d.ivoire|ivoirien|yamoussoukro|bouak[ée]|san[- ]pedro/i;
+
+const aujourdhui = new Date().toISOString().slice(0, 10);
+const VUS = 'data/events-vus.json';
+const vus = fs.existsSync(VUS) ? JSON.parse(fs.readFileSync(VUS, 'utf8')) : {};
+const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+let prive = (process.env.TELEGRAM_CHAT_ID || '').trim();
+const canal = (process.env.EVENT_CHANNEL_ID || '').trim();
+
+const html = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const decoder = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&#x27;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+const telecharger = async url => {
+    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (RadarEvent)' }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.text();
+};
+const api = async (methode, corps) => (await fetch(`https://api.telegram.org/bot${token}/${methode}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(corps), signal: AbortSignal.timeout(15000)
+})).json();
+
+async function envoyer(chat, texte, lien, bouton, image) {
+    const commun = { chat_id: chat, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: bouton, url: lien }]] } };
+    if (image) {
+        const r = await api('sendPhoto', { ...commun, photo: image, caption: texte });
+        if (r.ok) return true;
+    }
+    const r = await api('sendMessage', { ...commun, text: texte });
+    if (!r.ok) console.log(`Telegram : ${r.description}`);
+    return r.ok;
+}
+
+async function affiche(e) {
+    if (e.image) return e.image;
+    try {
+        const meta = (await telecharger(e.lien)).match(/<meta[^>]*property="og:image"[^>]*>/i)?.[0] || '';
+        return meta.match(/content="(https:[^"]+)"/i)?.[1] || '';
+    } catch { return ''; }
+}
+
+// 1. Événements vérifiés (events.json) : publication puis rappel 3 jours avant
+async function publier() {
+    for (const e of JSON.parse(fs.readFileSync('events.json', 'utf8'))) {
+        if ((e.fin || e.debut) < aujourdhui) continue;
+        const jours = (new Date(e.debut) - new Date(aujourdhui)) / 864e5;
+        const rappel = !e.date_texte && jours >= 0 && jours <= 3;
+        const cle = `${canal || 'prive'}|${e.lien}|${e.debut}${rappel ? '|rappel' : ''}`;
+        if (vus[cle]) continue;
+        const date = e.date_texte || new Date(e.debut).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) +
+            (e.fin && e.fin !== e.debut ? ' (plusieurs jours)' : '');
+        const texte = `${rappel ? '⏰ <b>C’EST BIENTÔT</b>\n' : ''}<b>${html(e.titre)}</b>\n\n📅 ${html(date)}\n📍 ${html(e.lieu)}\n🎟️ ${html(e.prix || 'Prix à vérifier')}`;
+        if (await envoyer(canal || prive, texte, e.lien, 'Infos et inscription', await affiche(e))) {
+            vus[cle] = aujourdhui;
+            console.log(`Publié : ${e.titre}`);
+        }
+    }
+}
+
+// 2. Nouvelles dates sur les sites officiels : signalées à toi seule
+const MOIS = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|january|february|march|april|may|june|july|august|september|october|november|december';
+const SUITE = '(?:\\s*(?:,|&|et|au|-|–)\\s*\\d{1,2}(?!\\d))*';
+const DATE = new RegExp(`(?:\\d{1,2}(?:er)?${SUITE}\\s+(?:${MOIS})|(?:${MOIS})(?:\\s+\\d{1,2}${SUITE},?)?)\\s+20\\d\\d`, 'gi');
+const numeroMois = m => MOIS.split('|').indexOf(m.toLowerCase()) % 12 + 1;
+
+async function surveiller() {
+    for (const site of SITES) {
+        try {
+            const page = decoder((await telecharger(site)).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' '));
+            const dates = [...new Set((page.match(DATE) || []).map(d => d.replace(/\s+/g, ' ')))].filter(d => {
+                const mois = d.match(new RegExp(MOIS, 'i'))[0];
+                return `${d.slice(-4)}-${String(numeroMois(mois)).padStart(2, '0')}` >= aujourdhui.slice(0, 7);
+            });
+            console.log(`✅ ${dates.length} date(s) à venir : ${site}`);
+            const neuves = dates.filter(d => !vus[`${site}|${d}`]);
+            if (neuves.length && await envoyer(prive, `🔎 <b>Dates repérées</b>\n${html(neuves.slice(0, 6).join('\n'))}\n\nVérifie, puis ajoute l’événement dans events.json.`, site, 'Voir le site')) {
+                neuves.forEach(d => vus[`${site}|${d}`] = aujourdhui);
+            }
+        } catch (e) { console.log(`❌ ${e.message} : ${site}`); }
+    }
+}
+
+// 3. Actualités : des pistes à vérifier, pour toi seule
+async function chercher() {
+    try {
+        let envoyes = 0;
+        for (const bloc of (await telecharger(RECHERCHE)).match(/<item>[\s\S]*?<\/item>/g) || []) {
+            const titre = decoder(bloc.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '');
+            const lien = decoder(bloc.match(/<link>([\s\S]*?)<\/link>/)?.[1] || '');
+            if (envoyes >= 5 || !lien || vus[lien] || ![EVT, TECH, CI].every(f => f.test(titre))) continue;
+            if (await envoyer(prive, `🕵🏾‍♀️ <b>Piste à vérifier</b>\n${html(titre)}`, lien, 'Lire')) {
+                vus[lien] = aujourdhui;
+                envoyes++;
+            }
+        }
+        console.log(`✅ ${envoyes} piste(s)`);
+    } catch (e) { console.log(`❌ ${e.message} : actualités`); }
+}
+
+(async () => {
+    if (!token) throw new Error('Secret TELEGRAM_BOT_TOKEN absent.');
+    if (!prive || !(await api('getChat', { chat_id: prive })).ok) {
+        const recus = await api('getUpdates', {});
+        prive = recus.result?.filter(u => u.message?.chat.type === 'private').pop()?.message.chat.id;
+        if (!prive) throw new Error('Envoie « salut » à ton bot, puis relance.');
+    }
+    await publier();
+    await surveiller();
+    await chercher();
+    fs.mkdirSync('data', { recursive: true });
+    fs.writeFileSync(VUS, JSON.stringify(vus, null, 1));
+})().catch(e => { console.error(e.message); process.exit(1); });
