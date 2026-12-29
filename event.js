@@ -71,6 +71,67 @@ async function publier() {
     }
 }
 
+// Au moins 2 publications par jour : on complète en remettant en avant les événements à venir
+async function completer() {
+    const cible = canal || prive;
+    const faites = Object.entries(vus).filter(([cle, d]) => cle.startsWith(`${canal || 'prive'}|`) && d === aujourdhui).length;
+    const dernier = e => vus[`vu|${e.lien}`] || '';
+    const choix = JSON.parse(fs.readFileSync('events.json', 'utf8'))
+        .filter(e => (e.fin || e.debut) >= aujourdhui && dernier(e) !== aujourdhui
+            && vus[`${canal || 'prive'}|${e.lien}|${e.debut}`] !== aujourdhui)
+        .sort((a, b) => dernier(a).localeCompare(dernier(b)) || a.debut.localeCompare(b.debut))
+        .slice(0, Math.max(0, 2 - faites));
+    for (const e of choix) {
+        const date = e.date_texte || new Date(e.debut).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+        const texte = `👀 <b>À NE PAS RATER</b>\n<b>${html(e.titre)}</b>\n\n📅 ${html(date)}\n📍 ${html(e.lieu)}`;
+        if (await envoyer(cible, texte, e.lien, 'Infos et inscription', await affiche(e))) {
+            vus[`vu|${e.lien}`] = aujourdhui;
+            console.log(`Remis en avant : ${e.titre}`);
+        }
+    }
+}
+
+// Agendas en ligne : le bot lit les fiches d'événements et publie seul, avec l'affiche
+const AGENDAS = ['https://www.eventbrite.ca/d/ivory-coast/events/', 'https://eventhub.ci/'];
+
+function fiches(n, liste = []) {
+    if (Array.isArray(n)) n.forEach(x => fiches(x, liste));
+    else if (n && typeof n === 'object') {
+        if (n.startDate && n.name && n.url) liste.push(n);
+        Object.values(n).forEach(x => fiches(x, liste));
+    }
+    return liste;
+}
+
+async function agendas() {
+    const connus = JSON.parse(fs.readFileSync('events.json', 'utf8')).map(e => e.lien.split('?')[0]);
+    for (const agenda of AGENDAS) {
+        try {
+            const blocs = [...(await telecharger(agenda)).matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
+            const liste = blocs.flatMap(b => { try { return fiches(JSON.parse(b[1])); } catch { return []; } });
+            let publies = 0;
+            for (const f of liste) {
+                const lien = new URL(f.url, agenda).href.split('?')[0];
+                const titre = decoder(f.name);
+                const lieu = decoder([f.location?.name, f.location?.address?.addressLocality, f.location?.address?.addressCountry]
+                    .filter(x => typeof x === 'string').join(', '));
+                const cle = `${canal || 'prive'}|${lien}`;
+                const image = [f.image].flat()[0];
+                if (publies >= 5 || vus[cle] || connus.includes(lien)) continue;
+                if (String(f.endDate || f.startDate).slice(0, 10) < aujourdhui) continue;
+                if (!TECH.test(`${titre} ${f.description || ''}`) || !(CI.test(lieu) || /\bCI\b/.test(lieu))) continue;
+                const date = new Date(f.startDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+                const texte = `<b>${html(titre)}</b>\n\n📅 ${date}\n📍 ${html(lieu)}\n\nSource : ${new URL(lien).hostname.replace('www.', '')}`;
+                if (await envoyer(canal || prive, texte, lien, 'Infos et inscription', image?.url || image || await affiche({ lien }))) {
+                    vus[cle] = aujourdhui;
+                    publies++;
+                }
+            }
+            console.log(`✅ ${liste.length} fiche(s), ${publies} publiée(s) : ${agenda}`);
+        } catch (e) { console.log(`❌ ${e.message} : ${agenda}`); }
+    }
+}
+
 // 2. Nouvelles dates sur les sites officiels : signalées à toi seule
 const MOIS = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|january|february|march|april|may|june|july|august|september|october|november|december';
 const SUITE = '(?:\\s*(?:,|&|et|au|-|–)\\s*\\d{1,2}(?!\\d))*';
@@ -140,6 +201,8 @@ async function flyers() {
     await flyers();
     if (process.env.MODE === 'flyers') return;
     await publier();
+    await agendas();
+    await completer();
     await surveiller();
     await chercher();
     fs.mkdirSync('data', { recursive: true });
