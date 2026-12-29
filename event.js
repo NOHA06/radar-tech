@@ -111,6 +111,25 @@ async function chercher() {
     } catch (e) { console.log(`❌ ${e.message} : actualités`); }
 }
 
+// 4. Boîte à flyers : tu envoies au bot une image avec sa légende, il la publie dans le canal
+async function flyers() {
+    const moi = (process.env.TELEGRAM_CHAT_ID || '').trim();
+    if (!canal) return console.log('EVENT_CHANNEL_ID absent : boîte à flyers inactive.');
+    const recus = (await api('getUpdates', {})).result || [];
+    for (const { message: m } of recus) {
+        // Sécurité : seul ton compte peut publier
+        if (!m?.photo || String(m.chat.id) !== moi) continue;
+        let reponse = 'Ajoute une légende (titre, date, lieu, lien) et renvoie l’image.';
+        if (m.caption) {
+            const r = await api('sendPhoto', { chat_id: canal, photo: m.photo.at(-1).file_id, caption: m.caption });
+            reponse = r.ok ? '✅ Flyer publié dans le canal' : `Échec : ${r.description}`;
+        }
+        console.log(reponse);
+        await api('sendMessage', { chat_id: moi, text: reponse });
+    }
+    if (recus.length) await api('getUpdates', { offset: recus.at(-1).update_id + 1 });
+}
+
 (async () => {
     if (!token) throw new Error('Secret TELEGRAM_BOT_TOKEN absent.');
     if (!prive || !(await api('getChat', { chat_id: prive })).ok) {
@@ -118,6 +137,8 @@ async function chercher() {
         prive = recus.result?.filter(u => u.message?.chat.type === 'private').pop()?.message.chat.id;
         if (!prive) throw new Error('Envoie « salut » à ton bot, puis relance.');
     }
+    await flyers();
+    if (process.env.MODE === 'flyers') return;
     await publier();
     await surveiller();
     await chercher();
